@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package vipro;
+
+service EngineControl {
+  rpc SetTimeline(Timeline) returns (EngineResponse);
+  rpc Play(PlayCommand) returns (EngineResponse);
+  rpc Pause(PauseCommand) returns (EngineResponse);
+  rpc Stop(StopCommand) returns (EngineResponse);
+  rpc Seek(SeekCommand) returns (EngineResponse);
+  rpc UpdateLayer(LayerUpdate) returns (EngineResponse);
+  rpc GetStatus(StatusRequest) returns (EngineStatus);
+}
+
+message Vector3 {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+message Transform {
+  Vector3 position = 1;
+  Vector3 scale = 2;
+  Vector3 rotation = 3;
+}
+
+message PlaybackConfig {
+  bool loop = 1;
+  float rate = 2;
+}
+
+message Effect {
+  string type = 1;
+  float amount = 2;
+  map<string, string> params = 3;
+}
+
+message Layer {
+  string layer_id = 1;
+  string source = 2;
+  float start_time = 3;
+  float end_time = 4;
+  Transform transform = 5;
+  float opacity = 6;
+  string blend_mode = 7;
+  bool visible = 8;
+  PlaybackConfig playback = 9;
+  repeated Effect effects = 10;
+}
+
+message Timeline {
+  string id = 1;
+  string name = 2;
+  float duration = 3;
+  repeated Layer layers = 4;
+}
+
+message PlayCommand {
+  optional float from_position = 1;
+}
+
+message PauseCommand {
+}
+
+message StopCommand {
+}
+
+message SeekCommand {
+  float position = 1;
+}
+
+message LayerUpdate {
+  string layer_id = 1;
+  optional Transform transform = 2;
+  optional float opacity = 3;
+  optional string blend_mode = 4;
+  optional bool visible = 5;
+  optional PlaybackConfig playback = 6;
+  repeated Effect effects = 7;
+}
+
+message EngineResponse {
+  bool success = 1;
+  string message = 2;
+  optional string error = 3;
+}
+
+message StatusRequest {
+}
+
+message EngineStatus {
+  bool is_playing = 1;
+  float playhead_position = 2;
+  int32 fps = 3;
+  int64 frame_count = 4;
+  repeated string active_layers = 5;
+  float cpu_usage = 6;
+  float gpu_usage = 7;
+  int64 memory_usage = 8;
+}
